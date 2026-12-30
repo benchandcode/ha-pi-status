@@ -2,9 +2,16 @@
 
 This is a **beta** release (`1.1.0-beta.1`).
 
+## Prerequisites
+
+- **Home Assistant OS:** Requires Supervisor. Not compatible with Home Assistant Container or Core-only installations.
+- **Hardware:** A 64-bit (aarch64) Raspberry Pi with a 40-pin header and an SD card (`mmcblk0`; USB/NVMe boot drives are not yet supported), one WS2812/WS2812B LED, and optionally one 128×32 SSD1306 I2C OLED display.
+
 ## Setup
 
-Enable SPI and I2C on the host before installing, as described in the [repository README](https://github.com/benchandcode/ha-pi-status#enable-spi-and-i2c-on-home-assistant-os). Install the Mosquitto broker add-on and configure Home Assistant's MQTT integration to control the add-on from Home Assistant.
+[Enable SPI and I2C](https://github.com/benchandcode/ha-pi-status#enable-spi-and-i2c-on-home-assistant-os) in the host's boot configuration, load the `i2c-dev` kernel module, and reboot the whole host. Both `/dev/spidev0.0` and `/dev/i2c-1` must exist before installing, even if you only wire one device.
+
+MQTT is recommended: install the Mosquitto broker add-on (or another MQTT broker registered with Supervisor) and configure Home Assistant's MQTT integration to create entities and control the add-on from Home Assistant. The LED and OLED still run locally without MQTT.
 
 ## Wiring
 

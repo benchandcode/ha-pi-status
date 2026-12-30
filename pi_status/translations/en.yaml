@@ -1,0 +1,67 @@
+configuration:
+  brightness:
+    name: "Default LED brightness"
+    description: "Initial LED brightness, from 1 to 255. A lower value reduces power use."
+  poll_interval:
+    name: "SD card polling interval"
+    description: "Time between SD card activity checks, from 0.1 to 10 seconds."
+  burst_threshold_sectors:
+    name: "Disk activity flash threshold"
+    description: "Number of 512-byte sectors read and written in one check that triggers a white flash, from 1 to 1000000. For example, 256 sectors is 128 KiB."
+  min_flash_interval:
+    name: "Minimum time between flashes"
+    description: "Minimum time between automatic disk activity flashes, from 0.2 to 3600 seconds."
+  flash_duration_ms:
+    name: "Flash duration"
+    description: "Length of each white LED flash, from 20 to 1000 milliseconds."
+  log_level:
+    name: "Log level"
+    description: "Amount of detail written to the add-on log: debug, info, warning or error."
+  display_enabled:
+    name: "Enable OLED display"
+    description: "Use the 128×32 SSD1306 OLED display. Turn this off to use only the LED; both SPI and I2C must still be enabled on the host."
+  display_address:
+    name: "OLED I2C address"
+    description: "I2C address of the OLED display: 0x3C (most common) or 0x3D."
+  page_interval:
+    name: "Page rotation interval"
+    description: "Time to show each display page before moving to the next one, from 1 to 120 seconds."
+  display_contrast:
+    name: "Daytime display contrast"
+    description: "OLED contrast during normal daytime operation, from 0 to 255."
+  enabled_pages:
+    name: "Display pages"
+    description: "Pages to show, in rotation order: ha (Home Assistant), network (IP address), system and disk (SD card activity). Leave empty to show only alerts and messages."
+  display_rotation:
+    name: "Display rotation"
+    description: "Screen orientation: 0 for normal orientation or 180 to flip the display."
+  screen_saver:
+    name: "Night screen saver"
+    description: "Display behavior during night hours: dim_and_shift to dim and shift the image, dim, shift, or off to disable the screen saver."
+  night_start:
+    name: "Night mode start"
+    description: "Start of night mode in Home Assistant's time zone, in 24-hour HH:MM format, for example 22:00."
+  night_end:
+    name: "Night mode end"
+    description: "End of night mode in Home Assistant's time zone, in 24-hour HH:MM format, for example 07:00. Set the same time as the start to disable night mode."
+  night_contrast:
+    name: "Night display contrast"
+    description: "Maximum OLED contrast during night mode when dimming is enabled, from 0 to 255."
+  message_timeout:
+    name: "Message duration"
+    description: "Time to show a message, from 0 to 86400 seconds. Set to 0 to keep the message until it is cleared."
+  ignored_addons:
+    name: "Ignored add-ons"
+    description: "List of add-on slugs to exclude from add-on alerts, for example core_mosquitto. Leave empty to monitor all add-ons."
+  alert_manual_addons:
+    name: "Alert on stopped manual add-ons"
+    description: "Also show an alert when an add-on set to manual startup is stopped. Add-ons in an error state always raise an alert unless ignored."
+  sd_alert_minutes:
+    name: "SD card error alert duration"
+    description: "Time to show an SD card error alert after the most recent error, from 1 to 1440 minutes."
+  battery_threshold:
+    name: "Low battery threshold"
+    description: "Show an alert for batteries below this percentage, from 0 to 100. Set to 0 to disable automatic low-battery detection."
+  battery_list_entity:
+    name: "Additional low battery entity"
+    description: "Optional Home Assistant entity ID, such as sensor.low_batteries, whose state lists additional low batteries. Leave empty to disable."

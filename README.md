@@ -14,20 +14,20 @@ Home Assistant decided to remove GPIO integrations from Home Assistant Core in [
 
 Normal operation does not need host root access or disabled Protection Mode. The add-on receives only the specific devices it needs, and drops to an unprivileged user after opening them. The one-time bus setup described below does require changing the host configuration.
 
-## Compatibility
+## Prerequisites
 
-- Home Assistant OS on a Raspberry Pi with a 40-pin header and an SD card (`mmcblk0`).
-- **aarch64 only.** The software was tested on a Raspberry Pi 4 Model B. Other 64-bit Raspberry Pi models have not been tested.
-- 32-bit ARM (`armv7` and `armhf`) and other architectures are not currently advertised as supported.
-- The LED's SPI device and the SD card statistics are required: the add-on exits if it cannot open either. The OLED can be absent or disabled.
+Complete these steps before installing the add-on.
 
-## Parts
+- [ ] **Home Assistant OS:** Requires Supervisor. Not compatible with Home Assistant Container or Core-only installations.
+- [ ] **Hardware:** A 64-bit (aarch64) Raspberry Pi with a 40-pin header and an SD card (`mmcblk0`; USB/NVMe boot drives are not yet supported), one WS2812/WS2812B LED, and optionally one 128×32 SSD1306 I2C OLED display.
+- [ ] **Host buses:** [Enable SPI and I2C](#enable-spi-and-i2c-on-home-assistant-os) in the boot configuration, load the `i2c-dev` kernel module, and reboot the whole host. Both `/dev/spidev0.0` and `/dev/i2c-1` must exist before installing, even if you only wire one device.
+- [ ] **MQTT (recommended):** The Mosquitto broker add-on (or another MQTT broker registered with Supervisor) and the Home Assistant MQTT integration, to create entities and control the add-on from Home Assistant. The LED and OLED still run locally without MQTT.
 
-- Raspberry Pi running 64-bit Home Assistant OS
-- One WS2812, WS2812B or compatible addressable RGB LED or breakout board
-- One 128×32 I2C OLED display with an **SSD1306** controller
-- Female-to-female or suitable jumper wires
-- Optional: 74AHCT125 level shifter or buffer, 300–470 Ω resistor, and a capacitor for the LED
+## Compatibility and additional parts
+
+The add-on was tested on a Raspberry Pi 4 Model B. Other 64-bit Raspberry Pi models have not been tested; 32-bit ARM is not currently supported. The add-on exits if it cannot open the LED's SPI device or read the SD card statistics. The OLED can be absent or disabled.
+
+You'll also need female-to-female or other suitable jumper wires. An optional 74AHCT125 level shifter or buffer, a resistor and a capacitor can improve the LED connection; see [Wiring](#wiring).
 
 Displays with other controllers, such as SH1106, and 128×64 displays are not supported.
 
@@ -109,11 +109,11 @@ If you already have access to the [Home Assistant OS debug host shell](https://d
 
 ### Check the result
 
-Use **Settings → System → Hardware → All hardware** in Home Assistant to look for `/dev/spidev0.0` and `/dev/i2c-1`. Enable both buses before installing this add-on, because its configuration requests both devices.
+After a full host reboot, use **Settings → System → Hardware → All hardware** in Home Assistant to confirm that both `/dev/spidev0.0` and `/dev/i2c-1` exist.
 
 ## Install
 
-1. Install and configure the **Mosquitto broker** add-on and the **MQTT** integration in Home Assistant.
+1. Complete the [Prerequisites](#prerequisites).
 2. Go to **Settings → Add-ons → Add-on Store**. In newer Home Assistant versions this is **Settings → Apps → Install app**.
 3. Open the menu in the top-right corner and choose **Repositories**.
 4. Add `https://github.com/benchandcode/ha-pi-status` and close the dialog.
