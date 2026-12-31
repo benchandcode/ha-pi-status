@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here.
 
+## [1.1.0-beta.2] - 2026-12-31
+
+### Changed
+
+- Use the Supervisor Unix socket for Supervisor, Home Assistant and MQTT service API requests, replacing the deprecated TCP connection with `SUPERVISOR_TOKEN`.
+- Disable TCP access to the Supervisor API with `supervisor_api_tcp: false`.
+
 ## [1.1.0-beta.1] - 2026-12-29
 
 ### Added

@@ -12,9 +12,9 @@ import struct
 import threading
 import time
 import urllib.error
-import urllib.request
 
 import paho.mqtt.client as mqtt
+import supervisor_api
 from oled import Display, SDMonitor, OLED_DEFAULTS, MESSAGE_TOPIC, MESSAGE_STATE
 
 DEFAULTS = {
@@ -28,7 +28,7 @@ DEFAULTS = {
 DEVICE = "/dev/spidev0.0"
 STAT = "/sys/block/mmcblk0/stat"
 BASE = "pi_status"
-VERSION = "1.1.0-beta.1"
+VERSION = "1.1.0-beta.2"
 EFFECTS = ["Auto", "Solid", "Pulse", "Blink", "Rainbow"]
 DEFAULTS.update(OLED_DEFAULTS)
 log = logging.getLogger("pi_status")
@@ -320,7 +320,9 @@ def main():
     signal.signal(signal.SIGTERM, on_signal)
     signal.signal(signal.SIGINT, on_signal)
 
-    token = os.environ.pop("SUPERVISOR_TOKEN", "")
+    os.environ.pop("SUPERVISOR_TOKEN", None)
+    os.environ.pop("HASSIO_TOKEN", None)
+    token = ""
     led = Led()
     try:
         disk = DiskBursts(opts)
@@ -333,6 +335,7 @@ def main():
 
     # Only startup needs root, to open the root-owned devices.
     if os.geteuid() == 0:
+        supervisor_api.start()
         os.setgroups(display.sd.groups())
         os.setgid(65534)
         os.setuid(65534)
@@ -352,11 +355,7 @@ def main():
     def mqtt_worker():
         while not stop.is_set():
             try:
-                req = urllib.request.Request(
-                    "http://supervisor/services/mqtt",
-                    headers={"Authorization": "Bearer " + token},
-                )
-                with urllib.request.urlopen(req, timeout=10) as resp:
+                with supervisor_api.open_request("/services/mqtt", timeout=10) as resp:
                     svc = json.load(resp)["data"]
                 break
             except urllib.error.HTTPError as exc:

@@ -1,5 +1,5 @@
 name: "Pi Status: LED + OLED"
-version: "1.1.0-beta.1"
+version: "1.1.0-beta.2"
 slug: pi_status
 url: https://github.com/benchandcode/ha-pi-status
 stage: experimental
@@ -16,6 +16,7 @@ devices:
 homeassistant_api: true
 hassio_api: true
 hassio_role: default
+supervisor_api_tcp: false
 services:
   - mqtt:want
 tmpfs: true

@@ -1,10 +1,10 @@
 # Pi Status: LED + OLED
 
-This is a **beta** release (`1.1.0-beta.1`).
+This is a **beta** release (`1.1.0-beta.2`).
 
 ## Prerequisites
 
-- **Home Assistant OS:** Requires Supervisor. Not compatible with Home Assistant Container or Core-only installations.
+- **Home Assistant OS:** Requires Supervisor. Not compatible with Home Assistant Container or Core-only installations. Requires a Supervisor version that provides apps with a Unix socket; this release uses that socket and disables the deprecated TCP API.
 - **Hardware:** A 64-bit (aarch64) Raspberry Pi with a 40-pin header and an SD card (`mmcblk0`; USB/NVMe boot drives are not yet supported), one WS2812/WS2812B LED, and optionally one 128×32 SSD1306 I2C OLED display.
 
 ## Setup

@@ -168,5 +168,121 @@ class DisplayTests(unittest.TestCase):
             t.join(2)
 
 
+class SupervisorSocketTests(unittest.TestCase):
+    def setUp(self):
+        import supervisor_api
+        from http.server import BaseHTTPRequestHandler
+        import socketserver
+        import tempfile
+        import os
+        self.api = supervisor_api
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = os.path.join(self.tmp.name, "supervisor.sock")
+        self.requests = []
+        owner = self
+
+        class Handler(BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def log_message(self, *args):
+                pass
+
+            def handle_api(self):
+                length = int(self.headers.get("Content-Length", 0))
+                body = self.rfile.read(length) if length else b""
+                owner.requests.append((self.command, self.path, dict(self.headers), body))
+                if self.path == "/denied":
+                    status, content = 403, b'{"error":"denied"}'
+                elif self.path == "/core/api/template":
+                    status, content = 200, b'{"ok":true}'
+                else:
+                    status, content = 200, b'{"data":{"host":"broker"}}'
+                self.send_response(status)
+                if self.path == "/chunked":
+                    self.send_header("Transfer-Encoding", "chunked")
+                    self.send_header("Connection", "close")
+                    self.end_headers()
+                    self.wfile.write(b"2\r\nok\r\n0\r\n\r\n")
+                else:
+                    self.send_header("Content-Length", str(len(content)))
+                    self.send_header("Connection", "close")
+                    self.end_headers()
+                    self.wfile.write(content)
+                self.close_connection = True
+
+            do_GET = handle_api
+            do_POST = handle_api
+
+        class Server(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
+            daemon_threads = True
+
+        self.server = Server(self.path, Handler)
+        self.thread = threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True)
+        self.thread.start()
+        self.env = patch.dict(os.environ, {"SUPERVISOR_SOCKET": self.path})
+        self.env.start()
+        self.monitor = oled.Monitor("unused", dict(app.DEFAULTS), threading.Event())
+
+    def tearDown(self):
+        pid = self.api._broker_pid
+        self.api.stop()
+        if pid is not None:
+            import os
+            try:
+                os.waitpid(pid, 0)
+            except ChildProcessError:
+                pass
+        self.env.stop()
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join(2)
+        self.tmp.cleanup()
+
+    def exercise(self):
+        self.assertEqual(self.monitor.request("/services/mqtt"), {"data": {"host": "broker"}})
+        result = self.monitor.request("/core/api/template", {"template": "hello"}, raw=True)
+        self.assertEqual(result, '{"ok":true}')
+        method, path, headers, body = self.requests[-1]
+        self.assertEqual((method, path), ("POST", "/core/api/template"))
+        self.assertEqual(json.loads(body), {"template": "hello"})
+        self.assertEqual(headers.get("Content-Type"), "application/json")
+        with self.api.open_request("/chunked") as resp:
+            self.assertEqual(resp.read(), b"ok")
+        for _, _, headers, _ in self.requests:
+            self.assertNotIn("Authorization", headers)
+            self.assertNotIn("X-Supervisor-Token", headers)
+
+    def test_direct_socket_requests(self):
+        self.exercise()
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Supervisor helper requires Linux")
+    def test_helper_passes_connections(self):
+        self.api.start()
+        self.exercise()
+
+    def test_denied_endpoint_is_not_retried(self):
+        import urllib.error
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            self.monitor.request("/denied")
+        self.assertEqual(ctx.exception.code, 403)
+        count = len(self.requests)
+        with self.assertRaises(PermissionError):
+            self.monitor.request("/denied")
+        self.assertEqual(len(self.requests), count)
+
+    def test_missing_socket_does_not_use_tcp(self):
+        import os
+        os.unlink(self.path)
+        with patch("urllib.request.urlopen") as tcp:
+            with self.assertRaises(FileNotFoundError):
+                self.monitor.request("/services/mqtt")
+            if not sys.platform.startswith("linux"):
+                return
+            self.api.start()
+            with self.assertRaises(FileNotFoundError):
+                self.monitor.request("/services/mqtt")
+            tcp.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

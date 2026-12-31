@@ -12,8 +12,9 @@ import threading
 import time
 import unicodedata
 import urllib.error
-import urllib.request
 import urllib.parse
+
+import supervisor_api
 
 log = logging.getLogger("pi_status")
 I2C_DEVICE = "/dev/i2c-1"
@@ -373,18 +374,8 @@ class Monitor:
     def request(self, path, body=None, raw=False, headers=None):
         if path in self.denied:
             raise PermissionError("Access previously denied")
-        h = {"Authorization": "Bearer " + self.token}
-        if body is not None:
-            h["Content-Type"] = "application/json"
-        if headers:
-            h.update(headers)
-        req = urllib.request.Request(
-            "http://supervisor" + path,
-            data=json.dumps(body).encode() if body is not None else None,
-            headers=h,
-        )
         try:
-            with urllib.request.urlopen(req, timeout=4) as resp:
+            with supervisor_api.open_request(path, timeout=4, body=body, headers=headers) as resp:
                 content = resp.read()
         except urllib.error.HTTPError as exc:
             if exc.code in (401, 403):

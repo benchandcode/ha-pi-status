@@ -1,6 +1,6 @@
 # Pi Status: LED + OLED
 
-> **Beta:** Version 1.1.0-beta.1 is an experimental release. Expect rough edges and possible changes to options or entities. It has been run on a Raspberry Pi 4 with 64-bit Home Assistant OS.
+> **Beta:** Version 1.1.0-beta.2 is an experimental release. Expect rough edges and possible changes to options or entities. It has been run on a Raspberry Pi 4 with 64-bit Home Assistant OS.
 
 Drive a single WS2812 status LED and a 128×32 SSD1306 OLED display from a Raspberry Pi running Home Assistant OS. The LED is blue while the add-on is running and flashes white on SD card activity. The OLED rotates through system information and shows alerts and messages. Both are controllable from Home Assistant through MQTT discovery.
 
@@ -18,7 +18,7 @@ Normal operation does not need host root access or disabled Protection Mode. The
 
 Complete these steps before installing the add-on.
 
-- [ ] **Home Assistant OS:** Requires Supervisor. Not compatible with Home Assistant Container or Core-only installations.
+- [ ] **Home Assistant OS:** Requires Supervisor. Not compatible with Home Assistant Container or Core-only installations. Requires a Supervisor version that provides apps with a Unix socket; this release uses that socket and disables the deprecated TCP API.
 - [ ] **Hardware:** A 64-bit (aarch64) Raspberry Pi with a 40-pin header and an SD card (`mmcblk0`; USB/NVMe boot drives are not yet supported), one WS2812/WS2812B LED, and optionally one 128×32 SSD1306 I2C OLED display.
 - [ ] **Host buses:** [Enable SPI and I2C](#enable-spi-and-i2c-on-home-assistant-os) in the boot configuration, load the `i2c-dev` kernel module, and reboot the whole host. Both `/dev/spidev0.0` and `/dev/i2c-1` must exist before installing, even if you only wire one device.
 - [ ] **MQTT (recommended):** The Mosquitto broker add-on (or another MQTT broker registered with Supervisor) and the Home Assistant MQTT integration, to create entities and control the add-on from Home Assistant. The LED and OLED still run locally without MQTT.
